@@ -119,8 +119,8 @@ under test, and the expected result.
 4. If a test suite runs only with a specific set of defines that are not a make type
   then the name must start with list of all the defines required and each define
   must start with a lowercase `d`.
-  - Example: the particle make type would be `tPARTICLES` and the particles
-    define would be `dPARTICLES`
+   - Example: the particle make type would be `tPARTICLES` and the particles
+     define would be `dPARTICLES`
 
 5. Test suite names should be in PascalCase and clearly indicate what code unit (class, method,
   function, etc) is being tested and if there are multiple suites for a code
