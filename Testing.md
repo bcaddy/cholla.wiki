@@ -96,7 +96,7 @@ under test, and the expected result.
 1. Test file names should be the name of the file being tested with a `_tests` at
   the end. This convention is used in the build system and failing to follow it
   will likely result in compile time linking errors.
-  - Example: the tests file for `hllc_cuda.cu` is `hllc_cuda_tests.cu`
+   - Example: the tests file for `hllc_cuda.cu` is `hllc_cuda_tests.cu`
 
 2. Test/Suite names must be valid C++ identifies and shouldn’t include
   underscores. i.e. you can use A-Z, a-z, and 0-9 and cannot start with a
@@ -112,9 +112,9 @@ under test, and the expected result.
   runtime each make type should start with a lowercase `t` so that we can match patterns
   like `tHYDRO` rather than just `HYDRO` which could show up in another part of the
   test/suite name
-  - Example: `tHYDROtPARTICLEStGRAVITY` would be the first part of a test/suite
-    that only runs for the hydro, particles, and gravity make types. `tALL` would
-    run the test during all make types.
+   - Example: `tHYDROtPARTICLEStGRAVITY` would be the first part of a test/suite
+     that only runs for the hydro, particles, and gravity make types. `tALL` would
+     run the test during all make types.
 
 4. If a test suite runs only with a specific set of defines that are not a make type
   then the name must start with list of all the defines required and each define
@@ -127,14 +127,14 @@ under test, and the expected result.
   unit then the test name should clearly indicate what makes a specific suite
   unique. If the code unit name contains underscores then omit them and write the name in
   PascalCase unless that clearly doesn't make sense, i.e. acronyms and similar.
-  - Example: `tHYDROtDiskCalculateHLLCFluxesCUDA`
+   - Example: `tHYDROtDiskCalculateHLLCFluxesCUDA`
 
 6. Test names should be in PascalCase and clearly indicate what specific state is
   being tested, the word `Expect`, then what the desired result is. The general
   format should be `StateUnderTestExpectBehavior`.
-  - Examples
-    - `SodShockLeftSideExpectCorrectOutput`
-    - `SodShockLeftSideExpectSegFault`
+   - Examples
+     - `SodShockLeftSideExpectCorrectOutput`
+     - `SodShockLeftSideExpectSegFault`
 
 7. If a specific test requires defines or a build different than the test suite
    then that should be noted at the beginning of the test name using the same
@@ -150,14 +150,14 @@ under test, and the expected result.
    `SYSTEM` keyword, the “method being tested”, and should indicate what problem
    is being run (Sod, single wave, etc). Test names should follow the guidelines
    above.
-  - Example:
-    - suite name:
-      - `tHYDROSYSTEMSodShockTube`
-    - test names:
-      - `EightMPIRankCorrectInputExpectCorrectOutput`
-        - note: test/suite names cannot start with a digit so you must spell out
-          "eight" in this case
-      - `NegativePressureExpectSegfault`
+   - Example:
+     - suite name:
+       - `tHYDROSYSTEMSodShockTube`
+     - test names:
+       - `EightMPIRankCorrectInputExpectCorrectOutput`
+         - note: test/suite names cannot start with a digit so you must spell out
+           "eight" in this case
+       - `NegativePressureExpectSegfault`
 
 
 ## Automated Testing
