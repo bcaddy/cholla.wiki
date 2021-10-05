@@ -167,14 +167,16 @@ you started along with an example in
 
 System tests run the entirety of the code from start to finish with a specific
 problem that are designed to stress the code. Examples would include Sod Shock
-Tubes, convergence tests, etc. Problems with analytical solutions are preferred
-as they provide a known correct result whereas, for example, running the current
-version of Cholla may not.
+Tubes, convergence tests, etc. Problems with analytical solutions are useful as
+they as they provide a known correct result.
 
-To facilitate the writing of system tests the `systemTest::systemTestRunner`
-function has been written. Using this function writing a new system test is
-simple and an example can be found in
-[`cholla/src/system_tests/hydro_system_tests.cpp`](../blob/CAAR/src/system_tests/hydro_system_tests.cpp):
+Writing a system test from scratch is challenging but we've written a function
+that does almost all the work for you. The `systemTest::systemTestRunner` runs
+Cholla for you, checks the results, and stores the output in
+`cholla/bin/TestSuiteName_TestName/` for later examination if needed. An example
+of how to use `systemTest::systemTestRunner` can be found in
+[`cholla/src/system_tests/hydro_system_tests.cpp`](../blob/CAAR/src/system_tests/hydro_system_tests.cpp)
+and here's detailed instructions:
 
 1. If it doesn't already exist, create a file called `makeType_system_tests.cpp`
    in `cholla/src/system_tests` where `makeType` is the make type of that system
@@ -212,9 +214,6 @@ simple and an example can be found in
    added using `git add --force`
    - Example: for the test above the fiducial data file should be named
      `tHYDROSYSTEMSodShockTube_CorrectInputExpectCorrectOutput.h5`
-
-When the tests are run all the output files from a given system test are stored
-in `cholla/bin/TestSuiteName_TestName/` for later examination if needed.
 
 
 ## Naming Scheme
