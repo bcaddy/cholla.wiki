@@ -1,5 +1,48 @@
 # Testing
 
+> *Note: Testing is still in beta and is missing some features, namely MPI system
+> tests and testing automation. If you spot any errors or bugs please create an
+> [issue](https://github.com/cholla-hydro/cholla/issues) and we'll work on
+> resolving it.*
+
+
+## Building & Running existsing Tests
+
+Building the tests executable is not too different from building Cholla itself.
+
+1. Check that Googletest is installed in your machine and load the module if
+   applicable.
+2. Check that the `GOOGLETEST_ROOT` variable is set in the Makefile for you
+   machine. E.g. go to `cholla/builds/make.host.MACHINE_NAME` and assign
+   `GOOGLETEST_ROOT` to be the path to your installation of Googletest.
+   - An example can be found in [`cholla/builds/make.host.summit`](../blob/CAAR-testing/builds/make.host.summit)
+3. Build Cholla as normal using whichever make type you want. See
+   [Building on the CAAR branch](Building-on-the-CAAR-branch.md)
+   for details. This executable will be used to run system tests
+   - Example: `make -j TYPE=hydro` builds the hydro make type.
+4. Build the tests executable by running `make` again but now with the `TEST`
+   make variable set to `true`. You *must* use the same make type as was used
+   for building Cholla in the previous step.
+   - Example: `make -j TYPE=hydro TEST=true`
+5. Launch the tests: Tests should be launched within an interactive or batch job if you're running on a cluster as they can be very computationally intensive, use the appropriate launch command for
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Useful Links & Guides
 - *Note that a lot of these links lead to specific companies who are selling
   testing software or something similar. The guides are still good, they're just
