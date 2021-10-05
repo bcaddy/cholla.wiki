@@ -91,7 +91,7 @@ launches a single rank by default. That can easily be changed by modifying the
    `GOOGLETEST_ROOT` to be the path to your installation of GoogleTest.
    - An example can be found in [`cholla/builds/make.host.summit`](../blob/CAAR/builds/make.host.summit)
 3. Build Cholla as normal using whichever make type you want. See
-   [Building on the CAAR branch](Building-on-the-CAAR-branch.md) for details.
+   [Building on the CAAR branch](Building-on-the-CAAR-branch) for details.
    This executable will be used to run system tests
    - Example: `make -j TYPE=hydro` builds the hydro make type.
 4. Build the tests executable by running `make` again but now with the `TEST`
@@ -212,13 +212,6 @@ simple and an example can be found in
 
 When the tests are run all the output files from a given system test are stored
 in `cholla/bin/TestSuiteName_TestName/` for later examination if needed.
-
-
-
-
-
-
-
 
 
 ## Naming Scheme
