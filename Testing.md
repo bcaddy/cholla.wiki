@@ -157,6 +157,11 @@ you started along with an example in
 
 ### Writing New System Tests
 
+> *Note: Currently the `systemTest::systemTestRunner` function does not support
+> MPI runs of Cholla and as such cannot compare anything besides a single
+> fiducial data HDF5 file against a single test data HDF5 file. This limitation
+> is being worked on.*
+
 System tests run the entirety of the code from start to finish with a specific
 problem that are designed to stress the code. Examples would include Sod Shock
 Tubes, convergence tests, etc. Problems with analytical solutions are preferred
@@ -177,7 +182,8 @@ simple and an example can be found in
    [Naming Scheme](#-naming-scheme) section and call
    `systemTest::systemTestRunner`. Naming the test according to convention is
    very important since the `systemTest::systemTestRunner` function uses the
-   test name to find the settings and fiducial data files.
+   test name to find the settings and fiducial data files and to determine where
+   to put the output files.
    - Example:
       ```cpp
       // External Libraries and Headers
@@ -192,7 +198,20 @@ simple and an example can be found in
           systemTest::systemTestRunner();
       }
       ```
+4. Store the input file used in `cholla/src/system_tests/input_files` and name
+   it `TestSuiteName_TestName.txt`.
+   - Example: for the test above the input file should be named
+     `tHYDROSYSTEMSodShockTube_CorrectInputExpectCorrectOutput.txt`
+5. Store the fiducial data file that is being compared against in
+   `cholla/src/system_tests/fiducial_data/` and name it
+   `TestSuiteName_TestName.h5`. Note that since all `*.h5` files are ignored by
+   git according to Cholla's `.gitignore` rules all fiducial data files must be
+   added using `git add --force`
+   - Example: for the test above the fiducial data file should be named
+     `tHYDROSYSTEMSodShockTube_CorrectInputExpectCorrectOutput.h5`
 
+When the tests are run all the output files from a given system test are stored
+in `cholla/bin/TestSuiteName_TestName/` for later examination if needed.
 
 
 
