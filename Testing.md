@@ -143,11 +143,14 @@ you started along with an example in
   - Special naming convention should be used. Specifically the name of all test
     suites with a death test in them should end in `DeathTest`
     [Reason](http://google.github.io/googletest/advanced.html#death-tests-and-threads)
-- If you have series of tests that require the same setup (initializing a class
-  etc) then you can use a test fixture to automate that. Each test will use its
-  own instance of the fixture
-  - Resources can be shared between tests in the same suite, it just requires
-    some extra syntax. Look at GoogleTests documentation for details
+- If you have series of tests that require the same setup you can use a
+  [test fixture](https://google.github.io/googletest/primer.html#same-data-multiple-tests).
+  Each test will use its own instance of the fixture.
+  - Example: If you're testing the method of the `Grid3D` class and you want to
+    initialize the object the same way for many different tests you can use a
+    fixture. Note that each test would use a new instance of the `Grid3D` class
+    in this example. Resources can be shared between tests but the details are
+    beyond the scope of this guide, please refer to GoogleTest's documentation
 - Performance Tests
   1. Benchmark the code. There's a library for this or you can do it yourself
   2. Compare the execution time to the fiducial time with EXPECT_NEAR using an
@@ -159,8 +162,8 @@ you started along with an example in
 
 > *Note: Currently the `systemTest::systemTestRunner` function does not support
 > MPI runs of Cholla and as such cannot compare anything besides a single
-> fiducial data HDF5 file against a single test data HDF5 file. This limitation
-> is being worked on.*
+> fiducial data HDF5 file against a single test data HDF5 file. We're working on
+> adding this functionality.*
 
 System tests run the entirety of the code from start to finish with a specific
 problem that are designed to stress the code. Examples would include Sod Shock
