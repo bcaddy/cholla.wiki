@@ -6,9 +6,69 @@
 > resolving it.*
 
 
+## Terminology
+Let's cover some of the relevant terminology first:
+
+- "Unit test" - Test a single "unit" of code such as a function, class method,
+  constructor, etc.
+  - Example: Testing that a function that just computes pressure
+- "Integration Test" - Test how multiple units of code work together.
+  - Example: testing an entire Riemann solver instead of just the individual
+    functions within it
+- "System Test" or "End-to-End (E2E) Test" - Testing the entire code to make
+  sure it produces the correct result or action. In our case this can be done
+  with the `systemTest::systemTestRunner` function
+- "Regression test" - Test that new changes have not broken the code or
+  introduced new bugs. Unit, integration, and system tests can all be regression
+  tests
+- "Performance Test" - Make sure the thing you're testing doesn't take more time,
+  memory, or other resources than expected
+- "Mocking" - Some tests might have a dependency that doesn't behave in a
+  predictable way for testing or is otherwise undesirable to run for testing and
+  so we need to make fake or "mocked" version that does.
+  - Example: A random number generator. In production we want it to be random
+    but in testing we might always want it to return the same value so that a
+    code unit that depends on it produces deterministic results
+- "Automated Testing" - Running tests automatically based on some event.
+  Typically this event is something like pushing to GitHub or opening a pull
+  request.
+- "Continuous Integration (CI)" - Quickly integrating changes from different
+  developers using some sort of automated build, test, deployment system. See
+  the links in the Useful Links & Guides section for more info.
+- "Test Driven Development (TDD)" - Writing the tests *before* you write the code
+  that will be tested. This can be done as part of the design phase to make sure
+  the end product matches all the requirements.
+
+
+## Useful Links & Guides
+- *Note that a lot of these links lead to specific companies who are selling
+  testing software or something similar. The guides are still good, they're just
+  trying to promote their own product. I'm not endorsing their product or
+  suggesting we use it, I just liked the guide.*
+- *links marked with a '1' are must reads, '2' means helpful but not required,
+  '3' is for additional reading*
+- (1)[Software Testing Methodologies](https://smartbear.com/learn/automated-testing/software-testing-methodologies/)
+- (1)[GoogleTest Primer](http://google.github.io/googletest/primer.html)
+- (2)[Comparing Floating Point Numbers, 2012 Edition](https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/)
+  - This appears to be the bible on comparing floating point numbers. Most other
+    articles I found linked back to this as their primary source and GoogleTest
+    cites it as their rational for their FP comparison assertions. This is also
+    part of an excellent series of blogs on floating point numbers
+- (2)[What is Continuous Integration?](https://www.atlassian.com/continuous-delivery/continuous-integration)
+- (2)[What Is End To End Testing? A Helpful Introductory Guide](https://www.testim.io/blog/end-to-end-testing-guide/)
+- (2)[Test Driven Development](https://en.wikipedia.org/wiki/Test-driven_development)
+- (2)[How to test software, part I: mocking, stubbing, and contract testing](https://circleci.com/blog/how-to-test-software-part-i-mocking-stubbing-and-contract-testing/)
+- (3)Best Practices for HPC Software Developers: #4 "Testing & Documenting Your Code" ([video](https://www.youtube.com/watch?v=kAC0N84JaHA))([slides](https://www.olcf.ornl.gov/wp-content/uploads/2016/04/testing_webinar.pdf))
+- (3)[Automated Regression Testing: Everything You Need To Know](https://www.testim.io/blog/automated-regression-testing/)
+- (3)[Software Testing](https://en.wikipedia.org/wiki/Software_testing#Testing_approach)
+- (3)[HPC testing best practices, one of the talks here](https://ideas-productivity.org/events/hpc-best-practices-webinars/)
+- (3)[gtest MPI listener](https://github.com/LLNL/gtest-mpi-listener)
+
+
+
+
 ## Building & Running Existing Tests
 ---
-
 
 ### Building & Launching with the Included Script
 An example launch script can be found at
@@ -24,11 +84,11 @@ launches a single rank by default. That can easily be changed by modifying the
 
 
 ### Building & Launching Manually
-1. Check that Googletest is installed in your machine and load the module if
+1. Check that GoogleTest is installed in your machine and load the module if
    applicable.
 2. Check that the `GOOGLETEST_ROOT` variable is set in the Makefile for you
    machine. E.g. go to `cholla/builds/make.host.MACHINE_NAME` and assign
-   `GOOGLETEST_ROOT` to be the path to your installation of Googletest.
+   `GOOGLETEST_ROOT` to be the path to your installation of GoogleTest.
    - An example can be found in [`cholla/builds/make.host.summit`](../blob/CAAR/builds/make.host.summit)
 3. Build Cholla as normal using whichever make type you want. See
    [Building on the CAAR branch](Building-on-the-CAAR-branch.md) for details.
@@ -48,9 +108,9 @@ launches a single rank by default. That can easily be changed by modifying the
    - `--build-type` - The make type used, e.g. `hydro`, `gravity`, etc.
    - `--machine` - The machine used. Must match the name returned by [`cholla/builds/machine.sh`](../blob/CAAR/builds/machine.sh)
    - `--gtest_death_test_style=threadsafe` - This argument makes sure that
-     Googletest will run death tests in a thread safe manner. In the future it
+     GoogleTest will run death tests in a thread safe manner. In the future it
      will be set within `main_tests.cpp` but for now that functionality is
-     bugged in Googletest.
+     bugged in GoogleTest.
    - A full launch command looks like:
      - `{launcher} {chollaRoot}/bin/cholla.type.machine.tests --cholla-root {chollaRoot} --build-type hydro --machine spock --gtest_death_test_style=threadsafe`
 
@@ -59,63 +119,26 @@ launches a single rank by default. That can easily be changed by modifying the
 ---
 
 ### Writing New Unit or Integration Tests
-[link to testing strats](#testing-strategies)
 
+New unit or integration tests, or any non-system test, is done using standard
+GoogleTest API calls and should be named and located according to the guidelines
+in [Naming Scheme](#naming-scheme). Details on the functionality of GoogleTest
+can be found in the [GoogleTest Docs](https://google.github.io/googletest/primer.html).
+There are many excellent guides on what should be tested, how to test it, and
+how to write quality tests. Some of those resources can be found in the
+[Useful Links & Guides](#useful-links--guides) section and I encourage you to
+use other guides as well that make sense for you. Here are some basics to get
+you started:
 
-
-### Writing New System Tests
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## Useful Links & Guides
-- *Note that a lot of these links lead to specific companies who are selling
-  testing software or something similar. The guides are still good, they're just
-  trying to promote their own product. I'm not endorsing their product or
-  suggesting we use it, I just liked the guide.*
-- *links marked with a '1' are must reads, '2' means helpful but not required,
-  '3' is for additional reading*
-- (1)[Software Testing Methodologies](https://smartbear.com/learn/automated-testing/software-testing-methodologies/)
-- (1)[Googletest Primer](http://google.github.io/googletest/primer.html)
-- (2)[Comparing Floating Point Numbers, 2012 Edition](https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/)
-  - This appears to be the bible on comparing floating point numbers. Most other
-    articles I found linked back to this as their primary source and Googletest
-    cites it as their rational for their FP comparison assertions. This is also
-    part of an excellent series of blogs on floating point numbers
-- (2)[What is Continuous Integration?](https://www.atlassian.com/continuous-delivery/continuous-integration)
-- (2)[What Is End To End Testing? A Helpful Introductory Guide](https://www.testim.io/blog/end-to-end-testing-guide/)
-- (2)[Test Driven Development](https://en.wikipedia.org/wiki/Test-driven_development)
-- (2)[How to test software, part I: mocking, stubbing, and contract testing](https://circleci.com/blog/how-to-test-software-part-i-mocking-stubbing-and-contract-testing/)
-- (3)Best Practices for HPC Software Developers: #4 "Testing & Documenting Your Code" ([video](https://www.youtube.com/watch?v=kAC0N84JaHA))([slides](https://www.olcf.ornl.gov/wp-content/uploads/2016/04/testing_webinar.pdf))
-- (3)[Automated Regression Testing: Everything You Need To Know](https://www.testim.io/blog/automated-regression-testing/)
-- (3)[Software Testing](https://en.wikipedia.org/wiki/Software_testing#Testing_approach)
-- (3)[HPC testing best practices, one of the talks here](https://ideas-productivity.org/events/hpc-best-practices-webinars/)
-- (3)[gtest MPI listener](https://github.com/LLNL/gtest-mpi-listener)
-
-
-
-## Testing Strategies
+#### Testing Strategies
 - What should you test exactly?
   - Test each path within the code. I.e. each branch in every `if-elif-else`
-    statement or any similar branching
+    statement or any control branching
   - Test with good inputs *and* bad inputs, the code should fail when given bad
     inputs and it should fail the way you expect it to.
   - Test edge cases. Things that are uncommon but could throw a wrench in
     things
-  - System tests: test cases that are common test cases that stress the code.
-    Examples would include Sod Shock Tubes, convergence tests, etc. Try to use
-    analytical results to compare against.
-- **Death Tests**
+- Death Tests - test that the code crashes, segfaults, etc when it should.
   - Special naming convention should be used. Specifically the name of all test
     suites with a death test in them should end in `DeathTest`
     [Reason](http://google.github.io/googletest/advanced.html#death-tests-and-threads)
@@ -123,49 +146,35 @@ launches a single rank by default. That can easily be changed by modifying the
   etc) then you can use a test fixture to automate that. Each test will use its
   own instance of the fixture
   - Resources can be shared between tests in the same suite, it just requires
-    some extra syntax. Look at GTests documentation for details
-- **Performance Tests**
+    some extra syntax. Look at GoogleTests documentation for details
+- Performance Tests
   1. Benchmark the code. There's a library for this or you can do it yourself
   2. Compare the execution time to the fiducial time with EXPECT_NEAR using an
      appropriate margin of error
 
 
 
+### Writing New System Tests
 
-## Terminology
-- "Unit test" - Test a single "unit" of code such as a function, class method,
-  constructor, etc.
-  - Example: Testing that a function that just computes pressure
-- "Integration Test" - Test how multiple units of code work together.
-  - Example: testing an entire Riemann solver instead of just the individual
-    functions within it
-- "System Test" or "End-to-End (E2E) Test" - Testing the entire code to make
-  sure it produces the correct result or action. In our case this can be done
-  with the `systemTest::systemTestRunner` function
-- "Regression test" - Test that new changes have not broken the code or
-  introduced new bugs. Unit, integration, and system tests can all be regression
-  tests
-- "Performance Test" - Make sure the thing you're testing doesn't take more time,
-  memory, or other resources than expected
-- "Mocking" - Some tests might have a dependency that doesn't behave in a
-  predictable way for testing and so we need to make fake or "mocked" version
-  that does.
-  - Example: A random number generator. In production we want it to be random
-    but in testing we might always want it to return the same value so that a
-    code unit that depends on it produces deterministic results
-- "Automated Testing" - Running tests automatically based on some event.
-  Typically this event is something like pushing to GitHub or opening a pull
-  request.
-- "Continuous Integration (CI)" - Quickly integrating changes from different
-  developers using some sort of automated build, test, deployment system. Read
-  the link in the Useful Links & Guides section for more info.
-- "Test Driven Development (TDD)" - Writing the tests *before* you write the code
-  that will be tested. This can be done as part of the design phase to make sure
-  the end product matches all the requirements.
+System tests run the entirety of the code from start to finish
+
+
+
+System tests: test cases that are common test cases that stress the code.
+Examples would include Sod Shock Tubes, convergence tests, etc. Try to use
+analytical results to compare against.
+
+
+
+
+
+
+
 
 
 ## Naming Scheme
-Googletest allows you to choose which tests to run at runtime via standard
+---
+GoogleTest allows you to choose which tests to run at runtime via standard
 pattern matching. To facilitate this we need to have rigorous system for naming
 test suites and tests. Here you will find those conventions. Test suites and
 test fixtures should use the same naming convention.
@@ -183,9 +192,9 @@ under test, and the expected result.
 
 2. Test/Suite names must be valid C++ identifies and shouldn’t include
   underscores. i.e. you can use A-Z, a-z, and 0-9 and cannot start with a
-  number. The 'no underscores' rule is a loose requirement in Googletest as
+  number. The 'no underscores' rule is a loose requirement in GoogleTest as
   underscores in various configurations are reserved by both the C++ standard
-  and Googletest itself. While the rule is overly strict it avoides myriad
+  and GoogleTest itself. While the rule is overly strict it avoides myriad
   special cases. Details can be found
   [here](https://github.com/google/googletest/blob/master/docs/faq.md#why-should-test-suite-names-and-test-names-not-contain-underscore).
 
@@ -224,7 +233,7 @@ under test, and the expected result.
    syntax as in part 3 and 4
 
 8. The name of any test suite which contains a death test must end in
-   `DeathTest`. This is a special flag that Googletest uses to help aid in
+   `DeathTest`. This is a special flag that GoogleTest uses to help aid in
    thread safety
 
 9. System tests: System tests for a given make type should all be in the
@@ -244,4 +253,5 @@ under test, and the expected result.
 
 
 ## Automated Testing
+---
 Forthcoming. Likely achieved with GitHub Actions and a self hosted runner
