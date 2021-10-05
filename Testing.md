@@ -193,7 +193,7 @@ simple and an example can be found in
       #include "../system_tests/system_tester.h"
 
       TEST(tHYDROSYSTEMSodShockTube,
-          CorrectInputExpectCorrectOutput)
+           CorrectInputExpectCorrectOutput)
       {
           systemTest::systemTestRunner();
       }
