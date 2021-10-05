@@ -128,7 +128,8 @@ There are many excellent guides on what should be tested, how to test it, and
 how to write quality tests. Some of those resources can be found in the
 [Useful Links & Guides](#useful-links--guides) section and I encourage you to
 use other guides as well that make sense for you. Here are some basics to get
-you started:
+you started along with an example in
+[`cholla/src/riemann_solvers/hllc_cuda_test.cpp`](../blob/CAAR/src/riemann_solvers/hllc_cuda_test.cpp):
 
 #### Testing Strategies
 - What should you test exactly?
@@ -156,13 +157,42 @@ you started:
 
 ### Writing New System Tests
 
-System tests run the entirety of the code from start to finish
+System tests run the entirety of the code from start to finish with a specific
+problem that are designed to stress the code. Examples would include Sod Shock
+Tubes, convergence tests, etc. Problems with analytical solutions are preferred
+as they provide a known correct result whereas, for example, running the current
+version of Cholla may not.
 
+To facilitate the writing of system tests the `systemTest::systemTestRunner`
+function has been written. Using this function writing a new system test is
+simple and an example can be found in
+[`cholla/src/system_tests/hydro_system_tests.cpp`](../blob/CAAR/src/system_tests/hydro_system_tests.cpp):
 
+1. If it doesn't already exist, create a file called `makeType_system_tests.cpp`
+   in `cholla/src/system_tests` where `makeType` is the make type of that system
+   test (e.g. hydro, particle, gravity, etc).
+2. Include both GoogleTest and the `cholla/src/system_tests/system_tester.h`
+   header.
+3. Name your new system test according to the conventions in the
+   [Naming Scheme](#-naming-scheme) section and call
+   `systemTest::systemTestRunner`. Naming the test according to convention is
+   very important since the `systemTest::systemTestRunner` function uses the
+   test name to find the settings and fiducial data files.
+   - Example:
+      ```cpp
+      // External Libraries and Headers
+      #include <gtest/gtest.h>
 
-System tests: test cases that are common test cases that stress the code.
-Examples would include Sod Shock Tubes, convergence tests, etc. Try to use
-analytical results to compare against.
+      // Local includes
+      #include "../system_tests/system_tester.h"
+
+      TEST(tHYDROSYSTEMSodShockTube,
+          CorrectInputExpectCorrectOutput)
+      {
+          systemTest::systemTestRunner();
+      }
+      ```
+
 
 
 
