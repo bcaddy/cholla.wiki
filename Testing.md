@@ -6,25 +6,50 @@
 > resolving it.*
 
 
-## Building & Running existsing Tests
+## Building & Running existing Tests
+---
+### Building & Launching with the Included Script
+An example launch script can be found at
+[`cholla/bin/scripts/run_tests.sh`](../blob/CAAR/builds/scripts/run_tests.sh).
+That script cleans, builds Cholla and tests, then launches them. The user has to
+source the proper setup script then set the `machine`, `make_type`, and
+`launch_command` variables in the script properly for their system. Defaults for
+Spock and Summit are included, though the Spock settings are commented out. Note
+that on Summit the script assumes that it is either running inside a job or in
+an interactive job, it cannot be run directly from the login node. Also, it
+launches a single rank by default. That can easily be changed by modifying the
+`launch_command`; remember that system tests do not yet support MPI.
 
-Building the tests executable is not too different from building Cholla itself.
-
+### Building & Launching Manually
 1. Check that Googletest is installed in your machine and load the module if
    applicable.
 2. Check that the `GOOGLETEST_ROOT` variable is set in the Makefile for you
    machine. E.g. go to `cholla/builds/make.host.MACHINE_NAME` and assign
    `GOOGLETEST_ROOT` to be the path to your installation of Googletest.
-   - An example can be found in [`cholla/builds/make.host.summit`](../blob/CAAR-testing/builds/make.host.summit)
+   - An example can be found in [`cholla/builds/make.host.summit`](../blob/CAAR/builds/make.host.summit)
 3. Build Cholla as normal using whichever make type you want. See
-   [Building on the CAAR branch](Building-on-the-CAAR-branch.md)
-   for details. This executable will be used to run system tests
+   [Building on the CAAR branch](Building-on-the-CAAR-branch.md) for details.
+   This executable will be used to run system tests
    - Example: `make -j TYPE=hydro` builds the hydro make type.
 4. Build the tests executable by running `make` again but now with the `TEST`
    make variable set to `true`. You *must* use the same make type as was used
    for building Cholla in the previous step.
    - Example: `make -j TYPE=hydro TEST=true`
-5. Launch the tests: Tests should be launched within an interactive or batch job if you're running on a cluster as they can be very computationally intensive, use the appropriate launch command for
+5. Launch the tests: Tests should be launched within an interactive or batch job
+   if you're running on a cluster as they can be very computationally intensive,
+   use the appropriate launch command for your system. Tests also require some
+   command line arguments to run, these are listed here:
+   - `--cholla-root path/to/cholla/root` - The full path to the Cholla
+     directory. A relative path *might* work but that is untested and
+     unverified.
+   - `--build-type` - The make type used, e.g. `hydro`, `gravity`, etc.
+   - `--machine` - The machine used. Must match the name returned by [`cholla/builds/machine.sh`](../blob/CAAR/builds/machine.sh)
+   - `--gtest_death_test_style=threadsafe` - This argument makes sure that
+     Googletest will run death tests in a thread safe manner. In the future it
+     will be set within `main_tests.cpp` but for now that functionality is
+     bugged in Googletest.
+   - A full launch command looks like:
+     - `{launcher} {chollaRoot}/bin/cholla.type.machine.tests --cholla-root {chollaRoot} --build-type hydro --machine spock --gtest_death_test_style=threadsafe`
 
 
 
