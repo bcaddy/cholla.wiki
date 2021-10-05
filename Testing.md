@@ -6,8 +6,10 @@
 > resolving it.*
 
 
-## Building & Running existing Tests
+## Building & Running Existing Tests
 ---
+
+
 ### Building & Launching with the Included Script
 An example launch script can be found at
 [`cholla/bin/scripts/run_tests.sh`](../blob/CAAR/builds/scripts/run_tests.sh).
@@ -19,6 +21,7 @@ that on Summit the script assumes that it is either running inside a job or in
 an interactive job, it cannot be run directly from the login node. Also, it
 launches a single rank by default. That can easily be changed by modifying the
 `launch_command`; remember that system tests do not yet support MPI.
+
 
 ### Building & Launching Manually
 1. Check that Googletest is installed in your machine and load the module if
@@ -52,8 +55,15 @@ launches a single rank by default. That can easily be changed by modifying the
      - `{launcher} {chollaRoot}/bin/cholla.type.machine.tests --cholla-root {chollaRoot} --build-type hydro --machine spock --gtest_death_test_style=threadsafe`
 
 
+## Writing New Tests
+---
+
+### Writing New Unit or Integration Tests
+[link to testing strats](#testing-strategies)
 
 
+
+### Writing New System Tests
 
 
 
@@ -92,6 +102,8 @@ launches a single rank by default. That can easily be changed by modifying the
 - (3)[HPC testing best practices, one of the talks here](https://ideas-productivity.org/events/hpc-best-practices-webinars/)
 - (3)[gtest MPI listener](https://github.com/LLNL/gtest-mpi-listener)
 
+
+
 ## Testing Strategies
 - What should you test exactly?
   - Test each path within the code. I.e. each branch in every `if-elif-else`
@@ -116,6 +128,8 @@ launches a single rank by default. That can easily be changed by modifying the
   1. Benchmark the code. There's a library for this or you can do it yourself
   2. Compare the execution time to the fiducial time with EXPECT_NEAR using an
      appropriate margin of error
+
+
 
 
 ## Terminology
@@ -153,7 +167,8 @@ launches a single rank by default. That can easily be changed by modifying the
 ## Naming Scheme
 Googletest allows you to choose which tests to run at runtime via standard
 pattern matching. To facilitate this we need to have rigorous system for naming
-test suites and tests. Here you will find those conventions.
+test suites and tests. Here you will find those conventions. Test suites and
+test fixtures should use the same naming convention.
 
 **Summary**: Test suite names should indicate which make types and defines are
 used for that test, the code unit under test, and (optionally) what makes this
