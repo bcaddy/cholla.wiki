@@ -263,7 +263,7 @@ under test, and the expected result.
   unit then the test name should clearly indicate what makes a specific suite
   unique. If the code unit name contains underscores then omit them and write the name in
   PascalCase unless that clearly doesn't make sense, i.e. acronyms and similar.
-   - Example: `tHYDROtDiskCalculateHLLCFluxesCUDA`
+   - Example: `tHYDROCalculateHLLCFluxesCUDA`
 
 6. Test names should be in PascalCase and clearly indicate what specific state is
   being tested, the word `Expect`, then what the desired result is. The general
