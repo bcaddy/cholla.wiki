@@ -154,7 +154,7 @@ under test, and the expected result.
      - suite name:
        - `tHYDROSYSTEMSodShockTube`
      - test names:
-       - `EightMPIRankCorrectInputExpectCorrectOutput`
+       - `EightMPIRanksCorrectInputExpectCorrectOutput`
          - note: test/suite names cannot start with a digit so you must spell out
            "eight" in this case
        - `NegativePressureExpectSegfault`
