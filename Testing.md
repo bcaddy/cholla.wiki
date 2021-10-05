@@ -298,4 +298,4 @@ under test, and the expected result.
 
 ## Automated Testing
 ---
-Forthcoming. Likely achieved with GitHub Actions and a self hosted runner
+Forthcoming. Likely achieved with GitHub Actions and a self hosted runner.
