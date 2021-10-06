@@ -118,6 +118,79 @@ launches a single rank by default. That can easily be changed by modifying the
 ## Writing New Tests
 ---
 
+In general any test consists of a couple of components
+- A call to one of GoogleTest's `TEST` macros. Usually this will just be the
+  [`TEST`](https://google.github.io/googletest/reference/testing.html#TEST)
+  macro but there are other options for
+  [fixtures](https://google.github.io/googletest/reference/testing.html#TEST_F)
+  and
+  [parameterized](https://google.github.io/googletest/reference/testing.html#TEST_P)
+  tests.
+- All the different `TEST` macros have two arguments, the test suite/fixture
+  name and the individual test name and the full name of the test is the
+  suite/fixture name followed by the test name seperated by a period. Details of
+  our naming conventions can be found in the [Naming Scheme](#naming-scheme)
+  section.
+  - Example `testSuiteName.IndividualTestName`
+- Test suites are groups of tests that are logically connected, for example all
+  the tests for the HLLC Riemann solver might be in a single test suite.
+  [Test fixtures](https://google.github.io/googletest/primer.html#same-data-multiple-tests)
+  are also used for logically grouping tests but in addition they allow custom
+  set up and tear down features that can be shared between test. Each test will
+  use its own instance of the fixture.
+  - Example: If you're testing the methods of the `Grid3D` class and you want to
+    initialize the `Grid3D` object the same way for many different tests you can
+    use a fixture and then the setup would automatically be done for each test
+    in that fixture. Note that each test would use a new instance of the
+    `Grid3D` class in this example. Resources can be shared between tests but
+    the details are beyond the scope of this guide, please refer to GoogleTest's
+    documentation
+- After you've setup the `TEST` macro then you can run any C++ code you need for
+  your test and use GoogleTest
+  [assertions](https://google.github.io/googletest/primer.html#assertions) to
+  check the results. A full list of assertions can be found in GoogleTest's docs
+  under [Assertions Reference](https://google.github.io/googletest/reference/assertions.html).
+- All assertions have two different versions, `ASSERT_*` and `EXPECT_*`. The
+  `ASSERT` versions test the result and *stop the current test if it fails*
+  whereas the `EXPECT` version tests the results and allows the test to continue
+  running if it fails. Generally you should use the `EXPECT` version so that
+  test failure gives you as much information as possible unless there's a reason
+  that you must stop the test if something fails.
+  - Example: If you're looping through test results from and HLLC test you want
+    to know all the fluxes that are wrong so you would use `EXPECT`. Whereas if
+    you're checking that two datasets in HDF5 files have the same names before
+    you compare their contents you would use an '`ASSERT` since there's no point
+    in comparing energy to density for example.
+- Example:
+      ```cpp
+      // External Libraries and Headers
+      #include <gtest/gtest.h>
+
+      // Local includes
+      #include "../path_to_header_of_function_thats_being_tested"
+
+      TEST(testSuiteName,
+           individualTestName)
+      {
+          // run function to be tested
+          EXPECT_EQ(fiducialResult, testResult);
+      }
+      ```
+
+
+### Comparing Floating Point Numbers
+Floating point comparisons are notoriously tricky and GoogleTest's default
+floating point comparison tools are insufficient for our needs. As such we've
+written a more sophisticated tool for comparing double precision (FP64) numbers
+in the `testingUtilities` namespace declared in
+[`cholla/src/utils/testing_utilities.h`](../blob/CAAR/src/utils/testing_utilities.h).
+There's two relevant functions there, `ulpsDistanceDbl` which computes the
+[ULP distance](https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/)
+between two FP64 numbers and the `nearlyEqualDbl` function which checks if two
+numbers are within an absolute margin or a ULP margin. Details can be found in
+the doxygen documentation in
+[`testing_utilities.h`](../blob/CAAR/src/utils/testing_utilities.h) and a usage
+
 ### Writing New Unit or Integration Tests
 
 New unit or integration tests, or any non-system test, is done using standard
@@ -143,14 +216,6 @@ you started along with an example in
   - Special naming convention should be used. Specifically the name of all test
     suites with a death test in them should end in `DeathTest`
     [Reason](http://google.github.io/googletest/advanced.html#death-tests-and-threads)
-- If you have series of tests that require the same setup you can use a
-  [test fixture](https://google.github.io/googletest/primer.html#same-data-multiple-tests).
-  Each test will use its own instance of the fixture.
-  - Example: If you're testing the method of the `Grid3D` class and you want to
-    initialize the object the same way for many different tests you can use a
-    fixture. Note that each test would use a new instance of the `Grid3D` class
-    in this example. Resources can be shared between tests but the details are
-    beyond the scope of this guide, please refer to GoogleTest's documentation
 - Performance Tests
   1. Benchmark the code. There's a library for this or you can do it yourself
   2. Compare the execution time to the fiducial time with EXPECT_NEAR using an
