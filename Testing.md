@@ -68,7 +68,7 @@ Let's cover some of the relevant terminology first:
 
 
 ## Building & Running Existing Tests
----
+
 ### Building & Launching with the Included Script
 
 An example launch script can be found at
@@ -117,7 +117,7 @@ launches a single rank by default. That can easily be changed by modifying the
 
 
 ## Writing New Tests
----
+
 In general any test consists of a couple of components
 - A call to one of GoogleTest's `TEST` macros. Usually this will just be the
   [`TEST`](https://google.github.io/googletest/reference/testing.html#TEST)
@@ -291,7 +291,7 @@ and here's detailed instructions:
 
 
 ## Naming Scheme
----
+
 GoogleTest allows you to choose which tests to run at runtime via standard
 pattern matching. To facilitate this we need to have rigorous system for naming
 test suites/fixtures and tests. The build system and the
@@ -375,5 +375,5 @@ Here are some examples of full test names to refer to:
 
 
 ## Automated Testing
----
+
 Forthcoming. Likely achieved with GitHub Actions and a self hosted runner.
