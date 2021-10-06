@@ -1,5 +1,5 @@
 # Testing
-
+---
 > *Note: Testing is still in beta and is missing some features, namely MPI system
 > tests and testing automation. If you spot any errors or bugs please create an
 > [issue](https://github.com/cholla-hydro/cholla/issues) and we'll work on
@@ -7,6 +7,7 @@
 
 
 ## Terminology
+
 Let's cover some of the relevant terminology first:
 
 - "Unit test" - Test a single "unit" of code such as a function, class method,
@@ -41,6 +42,7 @@ Let's cover some of the relevant terminology first:
 
 
 ## Useful Links & Guides
+
 - *Note that a lot of these links lead to specific companies who are selling
   testing software or something similar. The guides are still good, they're just
   trying to promote their own product. I'm not endorsing their product or
@@ -65,12 +67,10 @@ Let's cover some of the relevant terminology first:
 - (3)[gtest MPI listener](https://github.com/LLNL/gtest-mpi-listener)
 
 
-
-
 ## Building & Running Existing Tests
 ---
-
 ### Building & Launching with the Included Script
+
 An example launch script can be found at
 [`cholla/bin/scripts/run_tests.sh`](../blob/CAAR/builds/scripts/run_tests.sh).
 That script cleans, builds Cholla and tests, then launches them. The user has to
@@ -84,6 +84,7 @@ launches a single rank by default. That can easily be changed by modifying the
 
 
 ### Building & Launching Manually
+
 1. Check that GoogleTest is installed in your machine and load the module if
    applicable.
 2. Check that the `GOOGLETEST_ROOT` variable is set in the Makefile for you
@@ -117,7 +118,6 @@ launches a single rank by default. That can easily be changed by modifying the
 
 ## Writing New Tests
 ---
-
 In general any test consists of a couple of components
 - A call to one of GoogleTest's `TEST` macros. Usually this will just be the
   [`TEST`](https://google.github.io/googletest/reference/testing.html#TEST)
@@ -179,6 +179,7 @@ In general any test consists of a couple of components
 
 
 ### Comparing Floating Point Numbers
+
 Floating point comparisons are notoriously tricky and GoogleTest's default
 floating point comparison tools are insufficient for our needs. As such we've
 written a more sophisticated tool for comparing double precision (FP64) numbers
@@ -195,6 +196,7 @@ example can be found at
 If required in the future FP32, or any other precision, versions of
 `nearlyEqualDbl` and `ulpsDistanceDbl` can be added easily.
 
+
 ### Writing New Unit or Integration Tests
 
 New unit or integration tests, or any non-system test, is done using standard
@@ -208,7 +210,9 @@ use other guides as well that make sense for you. Here are some basics to get
 you started along with an example in
 [`cholla/src/riemann_solvers/hllc_cuda_test.cpp`](../blob/CAAR/src/riemann_solvers/hllc_cuda_test.cpp):
 
+
 #### Testing Strategies
+
 - What should you test exactly?
   - Test each path within the code. I.e. each branch in every `if-elif-else`
     statement or any control branching
@@ -224,7 +228,6 @@ you started along with an example in
   1. Benchmark the code. There's a library for this or you can do it yourself
   2. Compare the execution time to the fiducial time with EXPECT_NEAR using an
      appropriate margin of error
-
 
 
 ### Writing New System Tests
@@ -305,7 +308,6 @@ by both the C++ standard and GoogleTest itself. While the rule is overly strict
 it avoides myriad special cases. Details can be found
 [here](https://github.com/google/googletest/blob/master/docs/faq.md#why-should-test-suite-names-and-test-names-not-contain-underscore).
 
-
 Here are some examples of full test names to refer to:
 - Unit test for the HLLC Riemann solver
   `tHYDROtDiskCalculateHLLCFluxesCUDA.LeftSideExpectCorrectOutput`
@@ -313,6 +315,7 @@ Here are some examples of full test names to refer to:
 
 
 ### File Naming Conventions
+
 - All the tests for the code units in a specific file should be in a test file
   that sits right next to the file being tested. Test file names should be the
   name of the file being tested with a `_tests` at the end. This convention is
@@ -328,7 +331,9 @@ Here are some examples of full test names to refer to:
   requirements in the [Writing New System Tests](#writing-new-system-tests)
   section.
 
+
 ### Test Suite/Fixture Naming Conventions
+
 - All test suite/fixture names need to start with an list of the make types
   for that suite/fixture in all capital letters; if the test suite/fixture is for all
   make types then use the `ALL` keyword. To facilitate easy pattern matching at
@@ -338,43 +343,36 @@ Here are some examples of full test names to refer to:
    - Example: `tHYDROtPARTICLEStGRAVITY` would be the first part of a
      suite/fixture name that only runs for the hydro, particles, and gravity
      make types. `tALL` would run the test during all make types.
-
-### Test Naming Conventions
-
----
-
-1. Test suite/fixture names should be in PascalCase and clearly indicate what code unit (class, method,
+- Test suite/fixture names should be in PascalCase and clearly indicate what code unit (class, method,
   function, etc) is being tested and if there are multiple suites/fixtures for a code
   unit then the test name should clearly indicate what makes a specific suite
   unique. If the code unit name contains underscores then omit them and write the name in
   PascalCase unless that clearly doesn't make sense, i.e. acronyms and similar.
    - Example: `tHYDROCalculateHLLCFluxesCUDA`
+- The name of any test suite/fixture which contains a death test must end in
+  `DeathTest`. This is a special flag that GoogleTest uses to help aid in
+  thread safety.
+  - Example: `tHYDROCalculateHLLCFluxesCUDADeathTest`
+- System test suite/fixture names must have the list of make types followed by the
+  `SYSTEM` keyword then the problem under test.
+  - Example: `tHYDROSYSTEMSodShockTube`
 
-6. Test names should be in PascalCase and clearly indicate what specific state is
+
+### Test Naming Conventions
+
+- Test names should be in PascalCase and clearly indicate what specific state is
   being tested, the word `Expect`, then what the desired result is. The general
   format should be `StateUnderTestExpectBehavior`.
    - Examples
      - `SodShockLeftSideExpectCorrectOutput`
      - `SodShockLeftSideExpectSegFault`
+- System test names should follow the rules for test names. If it's an MPI test
+  then the number of ranks should be noted after the state being tested
+  - Examples:
+    - `CorrectInputExpectCorrectOutput`
+    - `CorrectInput8MPIRanksExpectCorrectOutput`
+    - `NegativePressureExpectSegfault`
 
-
-7. The name of any test suite/fixture which contains a death test must end in
-   `DeathTest`. This is a special flag that GoogleTest uses to help aid in
-   thread safety
-
-System Tests
-   Test suite/fixture names should indicate the make type as indicated earlier,  the
-   `SYSTEM` keyword, the “method being tested”, and should indicate what problem
-   is being run (Sod, single wave, etc). Test names should follow the guidelines
-   above.
-   - Example:
-     - suite/fixture name:
-       - `tHYDROSYSTEMSodShockTube`
-     - test names:
-       - `EightMPIRanksCorrectInputExpectCorrectOutput`
-         - note: test/suite/fixture names cannot start with a digit so you must spell out
-           "eight" in this case
-       - `NegativePressureExpectSegfault`
 
 ## Automated Testing
 ---
