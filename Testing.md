@@ -218,7 +218,7 @@ you started along with an example in
     things
 - Death Tests - test that the code crashes, segfaults, etc when it should.
   - Special naming convention should be used. Specifically the name of all test
-    suites with a death test in them should end in `DeathTest`
+    suites/fixtures with a death test in them should end in `DeathTest`
     [Reason](http://google.github.io/googletest/advanced.html#death-tests-and-threads)
 - Performance Tests
   1. Benchmark the code. There's a library for this or you can do it yourself
@@ -281,6 +281,8 @@ and here's detailed instructions:
    `TestSuiteName_TestName.h5`. Note that since all `*.h5` files are ignored by
    git according to Cholla's `.gitignore` rules all fiducial data files must be
    added using `git add --force`
+   - Note: You must use HDF5 files that are formatted the same way that Cholla
+     formats HDF5 files. Text files will not work.
    - Example: for the test above the fiducial data file should be named
      `tHYDROSYSTEMSodShockTube_CorrectInputExpectCorrectOutput.h5`
 
@@ -289,46 +291,60 @@ and here's detailed instructions:
 ---
 GoogleTest allows you to choose which tests to run at runtime via standard
 pattern matching. To facilitate this we need to have rigorous system for naming
-test suites and tests. Here you will find those conventions. Test suites and
-test fixtures should use the same naming convention.
+test suites/fixtures and tests. The build system and the
+`systemTest::systemTestRunner`
+function both require consistent naming of files as well to function properly.
 
-**Summary**: Test suite names should indicate which make types and defines are
-used for that test, the code unit under test, and (optionally) what makes this
-suite different from others that share the first two parts. Test names should
-indicate any defines or make types that differ from the test suite, the state
-under test, and the expected result.
+All tests have a suite/fixture name and the individual test name. The full name
+of the test is the suite/fixture name followed by the test name seperated by a
+period. All test suite/fixture and individual test names must be must be valid
+C++ identifies and shouldn’t include underscores. i.e. you can use A-Z, a-z, and
+0-9 and cannot start with a number. The 'no underscores' rule is a loose
+requirement in GoogleTest as underscores in various configurations are reserved
+by both the C++ standard and GoogleTest itself. While the rule is overly strict
+it avoides myriad special cases. Details can be found
+[here](https://github.com/google/googletest/blob/master/docs/faq.md#why-should-test-suite-names-and-test-names-not-contain-underscore).
 
-1. Test file names should be the name of the file being tested with a `_tests` at
-  the end. This convention is used in the build system and failing to follow it
-  will likely result in compile time linking errors.
-   - Example: the tests file for `hllc_cuda.cu` is `hllc_cuda_tests.cu`
 
-2. Test/Suite names must be valid C++ identifies and shouldn’t include
-  underscores. i.e. you can use A-Z, a-z, and 0-9 and cannot start with a
-  number. The 'no underscores' rule is a loose requirement in GoogleTest as
-  underscores in various configurations are reserved by both the C++ standard
-  and GoogleTest itself. While the rule is overly strict it avoides myriad
-  special cases. Details can be found
-  [here](https://github.com/google/googletest/blob/master/docs/faq.md#why-should-test-suite-names-and-test-names-not-contain-underscore).
+Here are some examples of full test names to refer to:
+- Unit test for the HLLC Riemann solver
+  `tHYDROtDiskCalculateHLLCFluxesCUDA.LeftSideExpectCorrectOutput`
+- System test `tHYDROSYSTEMSodShockTube.CorrectInputExpectCorrectOutput`
 
-3. All test suites names need to start with an list of the make types
-  for that test or suite in all capital letters; if the test suite is for all
+
+### File Naming Conventions
+- All the tests for the code units in a specific file should be in a test file
+  that sits right next to the file being tested. Test file names should be the
+  name of the file being tested with a `_tests` at the end. This convention is
+  used in the build system and failing to follow it will likely result in
+  compile time linking errors.
+  - Example: the tests file for `hllc_cuda.cu` is `hllc_cuda_tests.cu`
+- System tests for a given make type should all be in the
+  `TypeName_system_tests.cpp` file within `cholla/src/system_tests`.
+   - Example: All the system tests for the `hydro` make type should be in the
+     [`cholla/src/system_tests/hydro_system_tests.cpp`](../blob/CAAR/src/system_tests/hydro_system_tests.cpp)
+     file.
+- System test settings and fiducial data files should be named according to the
+  requirements in the [Writing New System Tests](#writing-new-system-tests)
+  section.
+
+### Test Suite/Fixture Naming Conventions
+- All test suite/fixture names need to start with an list of the make types
+  for that suite/fixture in all capital letters; if the test suite/fixture is for all
   make types then use the `ALL` keyword. To facilitate easy pattern matching at
   runtime each make type should start with a lowercase `t` so that we can match patterns
   like `tHYDRO` rather than just `HYDRO` which could show up in another part of the
-  test/suite name
-   - Example: `tHYDROtPARTICLEStGRAVITY` would be the first part of a test/suite
-     that only runs for the hydro, particles, and gravity make types. `tALL` would
-     run the test during all make types.
+  full test name
+   - Example: `tHYDROtPARTICLEStGRAVITY` would be the first part of a
+     suite/fixture name that only runs for the hydro, particles, and gravity
+     make types. `tALL` would run the test during all make types.
 
-4. If a test suite runs only with a specific set of defines that are not a make type
-  then the name must start with list of all the defines required and each define
-  must start with a lowercase `d`.
-   - Example: the particle make type would be `tPARTICLES` and the particles
-     define would be `dPARTICLES`
+### Test Naming Conventions
 
-5. Test suite names should be in PascalCase and clearly indicate what code unit (class, method,
-  function, etc) is being tested and if there are multiple suites for a code
+---
+
+1. Test suite/fixture names should be in PascalCase and clearly indicate what code unit (class, method,
+  function, etc) is being tested and if there are multiple suites/fixtures for a code
   unit then the test name should clearly indicate what makes a specific suite
   unique. If the code unit name contains underscores then omit them and write the name in
   PascalCase unless that clearly doesn't make sense, i.e. acronyms and similar.
@@ -341,29 +357,24 @@ under test, and the expected result.
      - `SodShockLeftSideExpectCorrectOutput`
      - `SodShockLeftSideExpectSegFault`
 
-7. If a specific test requires defines or a build different than the test suite
-   then that should be noted at the beginning of the test name using the same
-   syntax as in part 3 and 4
 
-8. The name of any test suite which contains a death test must end in
+7. The name of any test suite/fixture which contains a death test must end in
    `DeathTest`. This is a special flag that GoogleTest uses to help aid in
    thread safety
 
-9. System tests: System tests for a given make type should all be in the
-   `TypeName_system_tests.cpp` file within `cholla/src/system_tests`. Test suite
-   names should indicate the make type/defines as indicated earlier,  the
+System Tests
+   Test suite/fixture names should indicate the make type as indicated earlier,  the
    `SYSTEM` keyword, the “method being tested”, and should indicate what problem
    is being run (Sod, single wave, etc). Test names should follow the guidelines
    above.
    - Example:
-     - suite name:
+     - suite/fixture name:
        - `tHYDROSYSTEMSodShockTube`
      - test names:
        - `EightMPIRanksCorrectInputExpectCorrectOutput`
-         - note: test/suite names cannot start with a digit so you must spell out
+         - note: test/suite/fixture names cannot start with a digit so you must spell out
            "eight" in this case
        - `NegativePressureExpectSegfault`
-
 
 ## Automated Testing
 ---
