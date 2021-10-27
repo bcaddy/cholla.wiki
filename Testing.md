@@ -108,12 +108,8 @@ launches a single rank by default. That can easily be changed by modifying the
      unverified.
    - `--build-type` - The make type used, e.g. `hydro`, `gravity`, etc.
    - `--machine` - The machine used. Must match the name returned by [`cholla/builds/machine.sh`](../blob/CAAR/builds/machine.sh)
-   - `--gtest_death_test_style=threadsafe` - This argument makes sure that
-     GoogleTest will run death tests in a thread safe manner. In the future it
-     will be set within `main_tests.cpp` but for now that functionality is
-     bugged in GoogleTest.
    - A full launch command looks like:
-     - `{launcher} {chollaRoot}/bin/cholla.type.machine.tests --cholla-root {chollaRoot} --build-type hydro --machine spock --gtest_death_test_style=threadsafe`
+     - `{launcher} {chollaRoot}/bin/cholla.type.machine.tests --cholla-root {chollaRoot} --build-type hydro --machine spock
 
 
 ## Writing New Tests
