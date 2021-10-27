@@ -448,10 +448,12 @@ Here are some examples of full test names to refer to:
      - `SodShockLeftSideExpectCorrectOutput`
      - `SodShockLeftSideExpectSegFault`
 - System test names should follow the rules for test names. If it's an MPI test
-  then the number of ranks should be noted after the state being tested
+  then the number of ranks should be noted after the state being tested; if the
+  number of ranks is 1,000 or over then a `k` can be used
   - Examples:
     - `CorrectInputExpectCorrectOutput`
-    - `CorrectInput8MPIRanksExpectCorrectOutput`
+    - `CorrectInput8MpiRanksExpectCorrectOutput`
+    - `CorrectInput50kMpiRanksExpectCorrectOutput`
     - `NegativePressureExpectSegfault`
 
 
