@@ -307,6 +307,8 @@ and here's detailed instructions:
    added using `git add --force`
    - Note: You must use HDF5 files that are formatted the same way that Cholla
      formats HDF5 files. Text files will not work.
+   - Note: MPI system tests still expect a single fiducial file that encompasses
+     the entire domain.
    - Example: for the test above the fiducial data file should be named
      `tHYDROSYSTEMSodShockTube_CorrectInputExpectCorrectOutput.h5`
 
