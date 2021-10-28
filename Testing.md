@@ -73,15 +73,13 @@ Let's cover some of the relevant terminology first:
 
 An example launch script can be found at
 [`cholla/bin/scripts/run_tests.sh`](../blob/CAAR/builds/scripts/run_tests.sh).
-That script cleans, builds Cholla and tests, then launches them. The user has to
-source the proper setup script then set the `machine`, `make_type`, and
-`launch_command` variables in the script properly for their system. Defaults for
-Spock and Summit are included, though the Spock settings are commented out. Note
-that on Summit the script assumes that it is either running inside a job or in
-an interactive job, it cannot be run directly from the login node. Also, it
-launches a single rank by default. That can easily be changed by modifying the
-`launch_command`; remember that system tests do not yet support MPI.
-
+That script contains function to cleans, sources setup scripts, optionally
+builds GoogleTest, builds Cholla, builds the tests, then launches the tests. The
+machine name and launch command are automatically set based on the hostname, the
+make type defaults to `hydro` but can be set with the `-t` flag. There is a
+function `buildAndRunTests` that runs all the other functions in the proper
+order, make sure to indicate which compiler is being used with the `-c` flag.
+Details can be found in the block comments above each function.
 
 ### Building & Launching Manually
 
@@ -101,16 +99,38 @@ launches a single rank by default. That can easily be changed by modifying the
    - Example: `make -j TYPE=hydro TEST=true`
 5. Launch the tests: Tests should be launched within an interactive or batch job
    if you're running on a cluster as they can be very computationally intensive,
-   use the appropriate launch command for your system. Tests also require some
-   command line arguments to run, these are listed here:
+   use the appropriate launch command for your system, note that the tests
+   themselves do not use MPI and the appropriate launch command for launching
+   the system tests is given with the `--mpi-launcher` flag. Tests also require
+   some command line arguments to run, these are listed here:
    - `--cholla-root path/to/cholla/root` - The full path to the Cholla
      directory. A relative path *might* work but that is untested and
      unverified.
    - `--build-type` - The make type used, e.g. `hydro`, `gravity`, etc.
    - `--machine` - The machine used. Must match the name returned by [`cholla/builds/machine.sh`](../blob/CAAR/builds/machine.sh)
    - A full launch command looks like:
-     - `{launcher} {chollaRoot}/bin/cholla.type.machine.tests --cholla-root {chollaRoot} --build-type hydro --machine spock
-
+     - {chollaRoot}/bin/cholla.type.machine.tests --cholla-root {chollaRoot} --build-type hydro --machine spock
+   - **Optional Flags**
+     - `--mpi-launcher` - The mpi launcher to use. It *must* end in the
+       parameter that indicates the number of ranks to launch and that parameter
+       must be left blank, i.e.
+       `jsrun --smpiargs="-gpu" --cpu_per_rs 1 --tasks_per_rs 1 --gpu_per_rs 1 --nrs`
+       is ok but
+       `jsrun  --nrs 2 --smpiargs="-gpu" --cpu_per_rs 1 --tasks_per_rs 1 --gpu_per_rs 1`
+       or
+       `jsrun --smpiargs="-gpu" --cpu_per_rs 1 --tasks_per_rs 1 --gpu_per_rs 1 --nrs 2`
+       will fail.
+     - `--runCholla=false` - Makes the system test no launch Cholla. Generally
+       this and `--compareSystemTestResults=false` should only be used for large
+       MPI tests where the user wishes to separate the execution of cholla and
+       the comparison of results onto different machines/jobs.
+     - `--compareSystemTestResults=false` - Makes the system test no launch
+       Cholla. Generally this and `--runCholla=false` should only be used for
+       large MPI tests where the user wishes to separate the execution of cholla
+       and the comparison of results onto different machines/jobs.
+     - Any GoogleTest flags you might desire. Noteworthy flags: `--gtest_filter`
+       can be used to only run certain tests and `--gtest_output` can be use to
+       generate XML or JSON reports
 
 ## Writing New Tests
 
@@ -228,9 +248,6 @@ you started along with an example in
 
 ### Writing New System Tests
 
-> *Note: Currently the `systemTest::systemTestRunner` function does not support
-> MPI runs of Cholla. We're working on adding this functionality.*
-
 System tests run the entirety of the code from start to finish with a specific
 problem that are designed to stress the code. Examples would include Sod Shock
 Tubes, convergence tests, etc. Problems with analytical solutions are useful as
@@ -309,6 +326,8 @@ header.
 - `setChollaLaunchParams`: Takes a `std::string` of Cholla settings overrides to
   use when launching Cholla. Details in
   [this PR](https://github.com/cholla-hydro/cholla/pull/87)
+- `numMpiRanks`: A member variable that indicates how many MPI ranks of Cholla
+  to run, defaults to 1.
 - `getDataSetsToTest`: Return a `std::vector<std::string>` of all the dataset
   names that will be compared. If an fiducial HDF5 file is used it defaults to a
   vector of all the datasets. If no fiducial HDF5 is used then it defaults to
@@ -329,6 +348,16 @@ header.
 - `setFiducialData`: Used to add a new fiducial dataset to be compared against.
   Takes the field name, array, array length, and (optionally) the number of time
   steps.
+- The `globalRunCholla` and `globalCompareSystemTestResults` global variables
+  can be used within your system test to control which parts are run in the case
+  of a run where either Cholla is not run or the comparison is not performed.
+  These global variables are set by the `-runCholla=false` and
+  `--compareSystemTestResults=false` command line arguments and should only be
+  used for large MPI tests where the user wishes to separate the execution of
+  cholla and the comparison of results onto different machines/jobs. Note that
+  the comparison is always done single threaded and so even if the number of
+  ranks is large the overall domain should be small, on the order of 10^3 cells
+  per GPU.
 - Example:
     ```cpp
     // External Libraries and Headers
@@ -378,8 +407,8 @@ function both require consistent naming of files as well to function properly.
 All tests have a suite/fixture name and the individual test name. The full name
 of the test is the suite/fixture name followed by the test name seperated by a
 period. All test suite/fixture and individual test names must be must be valid
-C++ identifies and shouldn’t include underscores. i.e. you can use A-Z, a-z, and
-0-9 and cannot start with a number. The 'no underscores' rule is a loose
+C++ identifies and shouldn’t include underscores. i.e. you can use A-Z, a-z,
+0-9, and cannot start with a number. The 'no underscores' rule is a loose
 requirement in GoogleTest as underscores in various configurations are reserved
 by both the C++ standard and GoogleTest itself. While the rule is overly strict
 it avoides myriad special cases. Details can be found
@@ -444,8 +473,9 @@ Here are some examples of full test names to refer to:
      - `SodShockLeftSideExpectCorrectOutput`
      - `SodShockLeftSideExpectSegFault`
 - System test names should follow the rules for test names. If it's an MPI test
-  then the number of ranks should be noted after the state being tested; if the
-  number of ranks is 1,000 or over then a `k` can be used
+  then the number of ranks should be noted after the state being tested followed
+  by `MpiRanks`; if the number of ranks is 1,000 or over then a `k` can be used.
+  The phrase `Mpi` should not be used in tests that do not run MPI
   - Examples:
     - `CorrectInputExpectCorrectOutput`
     - `CorrectInput8MpiRanksExpectCorrectOutput`
@@ -455,4 +485,14 @@ Here are some examples of full test names to refer to:
 
 ## Automated Testing
 
-Forthcoming. Likely achieved with GitHub Actions and a self hosted runner.
+Forthcoming. The Pitt CRC is looking into adding this as a service.
+
+In the meantime. A GitHub Actions matrix job has been setup in
+[`cholla/.github/workflows/build_tests.yml`](../blob/CAAR/.github/workflows/build_tests.yml)
+that builds every make type of Cholla against both CUDA+GCC and HIP+Clang.
+Multiple CUDA, clang, and GCC versions can also be easily added to the matrix,
+though it would require manually excluding some of the matrix jobs since e.g. we
+don't want a separate HIP build for each version of CUDA we decide to test;
+there's a comment in `build_tests.yml` that details how to do this. Note that
+this GitHub Actions workflow *does not* actually run the tests, it just builds
+Cholla and the tests to make sure that everything compiles.
